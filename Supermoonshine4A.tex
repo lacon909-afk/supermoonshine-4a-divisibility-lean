@@ -1,0 +1,85 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage[top=20mm,bottom=20mm,left=25mm,right=25mm]{geometry}
+\usepackage{fontspec,xeCJK}
+\setmainfont{TeX Gyre Pagella}
+\setCJKmainfont[AutoFakeBold=2,AutoFakeSlant=0.16]{SimSun}
+\setCJKsansfont[AutoFakeBold=2]{Microsoft YaHei}
+\setCJKmonofont{SimSun}
+\usepackage{amsmath,amssymb}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={魔群 4A 级数与超月光的整除性}}
+\setlength{\parindent}{2em}
+\linespread{1.12}
+\newcommand{\topic}[1]{\subsection*{\sffamily #1}}
+\renewcommand{\refname}{\sffamily 参考文献}
+
+\begin{document}
+\begin{center}
+{\Large\bfseries\sffamily 魔群 $4\mathrm A$ 级数与超月光的整除性\par}
+\smallskip
+{Albert–Kaidi–Lin 式 (68) 的整数系数证明}
+\end{center}
+
+\noindent\textbf{摘要}\quad
+Albert、Kaidi 与 Lin 在研究超月光模型的 Witten 指数时提出一项系数整除问题。本文证明，按原文的 $\eta$ 商约定组合逆模判别式和魔群 $4\mathrm A$ 级数后，第 $n$ 个系数被 $24/\gcd(24,n)$ 整除。证明只需比较两项的 24 次根模 2 的同余。配套 Lean 代码对任意次数验证相应的有限乘积系数定理。
+
+\topic{1\quad 原式与常数项约定}
+
+取 $q=e^{2\pi i\sigma}$，令 $F=q/\Delta(\sigma)$，其中 $\Delta=\eta^{24}$。使用原文式 (77) 指定的 $4\mathrm A$ 级数，令
+\[
+G=q\left(\frac{\eta(2\sigma)^2}{\eta(\sigma)\eta(4\sigma)}\right)^{24}.
+\]
+原文式 (68) 问第 $n$ 个整数系数 $h_n=[q^n](F+3G)/2$ 是否满足
+\[
+\frac{24}{\gcd(24,n)}\mid h_n,
+\quad\text{等价于}\quad 24\mid n h_n.
+\tag{1}
+\]
+作者报告检查了大量次数，并将该式留作待证 \cite{akl}。
+
+标准归一化的 McKay–Thompson 级数记为 $T_{4\mathrm A}^{\rm norm}=q^{-1}+276q+2048q^2+\cdots$，其常数项为零 \cite{shimakura}。原文式 (77) 的 $\eta$ 商常数项为 $24$，所以 $G=q(T_{4\mathrm A}^{\rm norm}+24)$。标准归一化代入本题时仅改变 $h_1$，它从 $48$ 变成 $12$，后者不满足式 (1)。$n\ge 2$ 时两种约定给出同一结论。
+
+\topic{2\quad 两个 24 次根的同余}
+
+记 $A(q)=\prod_{j\ge 1}(1-q^j)$，并在 $\mathbb Z[[q]]$ 中定义
+\[
+U=A(q)^{-1},\qquad B=\prod_{j\ge 1}(1+q^{2j-1}).
+\]
+由 $\eta(\sigma)=q^{1/24}A(q)$，有 $F=U^{24}$。另一方面，逐因子消去偶数次幂可得
+\[
+\frac{A(q^2)^2}{A(q)A(q^4)}=
+\prod_{j\ge 1}\frac{1+q^j}{1+q^{2j}}=B,
+\qquad G=B^{24}.
+\]
+所有乘积在每个给定次数都只有有限个非平凡因子。再利用 $(1-q^j)^{-1}=(1+q^j)/(1-q^{2j})$，得到
+\[
+U=B\prod_{j\ge1}\frac{1+q^{2j}}{1-q^{2j}}
+  =B\prod_{j\ge1}\left(1+2\sum_{k\ge1}q^{2jk}\right).
+\tag{2}
+\]
+因此 $U\equiv B\pmod 2$。
+
+\clearpage
+\topic{3\quad 从模 2 同余得到模 24 整除}
+
+设 $D=q\,d/dq$。由 $U\equiv B\pmod 2$，两边的幂与形式导数仍分别同余。因此 $U^{24}+3B^{24}$ 的系数为偶数，且
+\[
+D(U^{24}+3B^{24})
+=24\big(U^{23}DU+3B^{23}DB\big)\in 48\,\mathbb Z[[q]],
+\]
+因为括号内模 2 等于 $4B^{23}DB\equiv0$。令 $H=(F+3G)/2$，便有 $DH\in 24\,\mathbb Z[[q]]$。其第 $n$ 个系数是 $n h_n$，得到式 (1)。
+
+例如，$H$ 的前五项为 $2+48q+576q^2+4672q^3+29628q^4$。对应的整除因子依次为 $1,24,12,8,6$。
+
+\topic{4\quad Lean 的有限乘积验证}
+
+给定次数 $n$，式 (2) 中只需保留 $j\le n$ 和 $k\le n$ 的因子与项。所有删去的项至少含 $q^{n+1}$，故升到 24 次幂后也保留第 $n$ 个系数。Lean 用整数系数多项式验证截断稳定性，再将稳定系数组装成整数形式幂级数。主定理 \texttt{Supermoonshine4A.equation68\_formal} 给出整个半和级数及各阶的整除性。源码也验证标准归一化在 $n=1$ 的反例及 $n\ge2$ 的整除性。$\eta$ 商的乘积化简见第 2 节。
+
+Yoshida 也使用同一 $4\mathrm A$ 的 $\eta$ 商与模 2 运算，计算标准级数各次幂的常数项奇偶性 \cite{yoshida}。这里的整除来自比较两项的 24 次根，并对半和取导数。
+
+\begin{thebibliography}{9}
+\bibitem{akl} J. Albert、J. Kaidi、Y.-H. Lin，\emph{Topological Modularity of Supermoonshine}，Prog. Theor. Exp. Phys. (2023), 033B06。\href{https://academic.oup.com/ptep/article/2023/3/033B06/7069349}{期刊原文}中的式 (68) 与 (77)，\href{https://arxiv.org/abs/2210.14923}{预印本}中的式 (3.35) 与 (3.44)。
+\bibitem{shimakura} H. Shimakura，\emph{Decompositions of the Moonshine Module}，J. Algebra 249 (2002), 236–272。\href{https://arxiv.org/pdf/math/0104160}{预印本}中的注 3.9。
+\bibitem{yoshida} Y. Yoshida，\emph{Topological Modular Forms Constrain Threshold States in Extremal $\mathcal N=1$ AdS$_3$ Gravity}。\href{https://arxiv.org/abs/2609.17359}{预印本}，2026 年，附录 A。
+\end{thebibliography}
+\end{document}
